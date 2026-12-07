@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-07
+
 ### Added
 
 - Kensa parse and render errors are marked in the test source. When a report has errors (Kensa 1.0.4 writes each one with its line, column and a readable message), the statement Kensa could not parse or render gets a warning highlight and a warning icon in the gutter; clicking the icon opens the test in the local report. An error with no usable line marks the method name. An inherited test's errors are marked in the superclass that declares it. On by default; switch off under Settings → Tools → Kensa → Editor. The marks come from the last report and refresh with the next run.
@@ -126,7 +128,8 @@
 - Live balloon notification when a new Kensa report is written, with an Open Report action
 - Context menu action in the test tree to open a specific test in the browser
 
-[Unreleased]: https://github.com/kensa-dev/intellij-plugin/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/kensa-dev/intellij-plugin/compare/1.0.1...HEAD
+[1.0.1]: https://github.com/kensa-dev/intellij-plugin/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/kensa-dev/intellij-plugin/compare/0.8.4...1.0.0
 [0.8.4]: https://github.com/kensa-dev/intellij-plugin/compare/0.8.2...0.8.4
 [0.8.2]: https://github.com/kensa-dev/intellij-plugin/compare/0.8.1...0.8.2
