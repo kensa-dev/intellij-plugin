@@ -10,7 +10,7 @@
 
 ### Changed
 
-- The bundled kensa-development agent skill is pinned to agent-skills 1.0.3.
+- The bundled kensa-development agent skill is pinned to agent-skills 1.0.4, matching Kensa 1.0.4.
 - Built against IntelliJ 2026.3.1. Compatible with 2025.3 (build 253) onwards.
 
 ## [1.0.0] - 2026-10-13
