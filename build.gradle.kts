@@ -56,6 +56,9 @@ dependencies {
 
 // Configure IntelliJ Platform Gradle Plugin - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-extension.html
 intellijPlatform {
+    // Kotlin-only, no .form files: nothing to instrument, and the task uses the deprecated Task.getAnt().
+    instrumentCode = false
+
     pluginConfiguration {
         name = providers.gradleProperty("pluginName")
         version = providers.gradleProperty("pluginVersion")
@@ -163,7 +166,7 @@ val kensaSkillsRelativePaths = listOf(
     "references/setup-steps.md",
 )
 
-val fetchKensaSkills by tasks.registering {
+val fetchKensaSkills = tasks.register("fetchKensaSkills") {
     inputs.property("ref", kensaSkillsRef)
     inputs.property("localPath", kensaSkillsLocalPath ?: "")
     outputs.dir(kensaSkillsOutputDir)

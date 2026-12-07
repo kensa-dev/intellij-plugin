@@ -7,7 +7,7 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.application.WriteAction
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.LocalFileSystem
@@ -116,5 +116,5 @@ private fun openFirst(project: Project, written: List<VirtualFile>) {
     val firstFile = written.firstOrNull { it.name.endsWith(".md") || it.name.endsWith(".mdc") }
         ?: written.firstOrNull()
         ?: return
-    FileEditorManager.getInstance(project).openFile(firstFile, true)
+    OpenFileDescriptor(project, firstFile).navigate(true)
 }
