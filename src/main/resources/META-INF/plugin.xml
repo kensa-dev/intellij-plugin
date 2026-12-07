@@ -27,6 +27,12 @@
         <codeInsight.lineMarkerProvider
             language="kotlin"
             implementationClass="dev.kensa.plugin.intellij.gutter.KensaGutterLineMarkerProvider"/>
+        <externalAnnotator
+            language="JAVA"
+            implementationClass="dev.kensa.plugin.intellij.problems.KensaReportProblemAnnotator"/>
+        <externalAnnotator
+            language="kotlin"
+            implementationClass="dev.kensa.plugin.intellij.problems.KensaReportProblemAnnotator"/>
 <!--        <toolWindow-->
 <!--            id="Kensa"-->
 <!--            anchor="bottom"-->

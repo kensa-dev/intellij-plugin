@@ -8,6 +8,7 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
+import dev.kensa.plugin.intellij.problems.KensaResultsReader
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -172,6 +173,10 @@ class KensaIndexLoader(private val project: Project) {
                     classification.bundleDir,
                     methodStatuses,
                 )
+                if (entry.hasErrors == true) {
+                    val problems = KensaResultsReader.problemsFor(File(classification.bundleDir), classFqn)
+                    service.updateProblems(classFqn, classification.sourceId, problems)
+                }
             }
             service.notifyIndexLoaded(classification.indexHtmlPath)
             service.clearRunState(classification.bundleDir)
@@ -251,7 +256,8 @@ private data class KensaIndicesRoot(
 private data class KensaIndexEntry(
     @SerializedName("testClass") val testClass: String?,
     @SerializedName("state") val state: String?,
-    @SerializedName("children") val children: List<KensaMethodEntry>?
+    @SerializedName("children") val children: List<KensaMethodEntry>?,
+    @SerializedName("hasErrors") val hasErrors: Boolean?,
 )
 
 private data class KensaMethodEntry(

@@ -224,6 +224,13 @@ tasks {
 
 intellijPlatformTesting {
     runIde {
+        // Opens samples/report-errors, whose Kensa tests leave parse errors for the editor to mark.
+        register("runIdeWithSample") {
+            task {
+                args(layout.projectDirectory.dir("samples/report-errors").asFile.absolutePath)
+            }
+        }
+
         register("runIdeForUiTests") {
             task {
                 jvmArgumentProviders += CommandLineArgumentProvider {

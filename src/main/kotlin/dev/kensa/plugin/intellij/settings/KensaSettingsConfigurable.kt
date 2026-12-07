@@ -1,5 +1,6 @@
 package dev.kensa.plugin.intellij.settings
 
+import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.openapi.components.service
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.project.Project
@@ -45,6 +46,14 @@ class KensaSettingsConfigurable(private val project: Project) : BoundConfigurabl
                     )
                     .comment("Adds a clickable icon in the editor gutter to open Kensa reports. Requires reopening the file.")
             }
+            row {
+                checkBox("Highlight Kensa parse and render errors in test source")
+                    .bindSelected(
+                        getter = { project.service<KensaSettings>().state.highlightReportErrors },
+                        setter = { project.service<KensaSettings>().state.highlightReportErrors = it }
+                    )
+                    .comment("Marks the statements the last Kensa report could not parse or render.")
+            }
         }
         group("AI Agent Skills") {
             row {
@@ -84,6 +93,11 @@ class KensaSettingsConfigurable(private val project: Project) : BoundConfigurabl
                     .comment("Sample values: class=<b>$SAMPLE_CLASS</b>, method=<b>$SAMPLE_METHOD</b>")
             }
         }
+    }
+
+    override fun apply() {
+        super.apply()
+        DaemonCodeAnalyzer.getInstance(project).restart("Kensa settings changed")
     }
 
     private fun updatePreview(label: JBLabel, defaultForeground: java.awt.Color, template: String) {

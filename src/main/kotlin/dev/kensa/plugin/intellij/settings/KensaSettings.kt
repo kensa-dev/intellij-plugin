@@ -48,5 +48,6 @@ class KensaSettings : SimplePersistentStateComponent<KensaSettingsState>(KensaSe
 class KensaSettingsState : BaseState() {
     var ciReportUrlTemplate by string()
     var showGutterIcons by property(false)
+    var highlightReportErrors by property(true)
     var outputDirName by string()
 }

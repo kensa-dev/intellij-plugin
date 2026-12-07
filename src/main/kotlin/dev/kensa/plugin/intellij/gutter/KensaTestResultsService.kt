@@ -6,6 +6,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.Service.Level.PROJECT
 import com.intellij.openapi.project.Project
 import com.intellij.util.messages.Topic
+import dev.kensa.plugin.intellij.problems.ReportProblem
 import java.util.concurrent.ConcurrentHashMap
 
 enum class TestStatus { PASSED, FAILED, IGNORED }
@@ -48,6 +49,7 @@ class KensaTestResultsService(private val project: Project) {
     private val indexEntries = ConcurrentHashMap<ResultKey, IndexEntry>()
     private val indexPathUpdatedAt = ConcurrentHashMap<String, Long>()
     private val runStates = ConcurrentHashMap<String, RunStateEntry>()
+    private val problems = ConcurrentHashMap<ResultKey, List<ReportProblem>>()
 
     @Volatile
     var latestIndexPath: String? = null
@@ -106,6 +108,21 @@ class KensaTestResultsService(private val project: Project) {
                 indexPathUpdatedAt[path] ?: 0L
             }
             ?.value
+
+    /**
+     * Report problems whose line numbers refer to [sourceClassFqn]'s file. A test class's problems
+     * can belong to a superclass it inherits tests from, so every loaded test class is searched.
+     */
+    fun problemsForSourceClass(sourceClassFqn: String, fileSourceId: String?): List<ReportProblem> {
+        val inSourceSet = problems.filterKeys { it.sourceId == fileSourceId }
+        val candidates = if (fileSourceId == null || inSourceSet.isEmpty()) problems else inSourceSet
+        return candidates.values.flatten().filter { it.sourceClassFqn == sourceClassFqn }.distinct()
+    }
+
+    fun updateProblems(classFqn: String, sourceId: String?, classProblems: List<ReportProblem>) {
+        val key = ResultKey(classFqn, sourceId)
+        if (classProblems.isEmpty()) problems.remove(key) else problems[key] = classProblems
+    }
 
     fun allIndexPaths(): Set<String> = indexEntries.values.map { it.indexHtmlPath }.toSet()
 
@@ -174,6 +191,7 @@ class KensaTestResultsService(private val project: Project) {
         staleKeys.forEach { key ->
             classResults.remove(key)
             indexEntries.remove(key)
+            problems.remove(key)
             methodResults.keys.removeIf { it.classFqn == key.classFqn && it.sourceId == key.sourceId }
         }
         if (indexEntries.values.none { it.indexHtmlPath == indexHtmlPath }) {

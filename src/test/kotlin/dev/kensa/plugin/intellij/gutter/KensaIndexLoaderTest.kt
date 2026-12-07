@@ -647,4 +647,45 @@ class KensaIndexLoaderTest {
 
         assertTrue(results.activeRuns().isEmpty())
     }
+
+    @Test
+    fun `a class flagged with errors loads its problems, and a clean reload clears them`() {
+        val project = projectFixture.get()
+        val bundle = Files.createTempDirectory("kensa-problems").toFile()
+        File(bundle, "results").mkdirs()
+        File(bundle, "results/com.example.Broken.json").writeText(
+            """
+            {"testClass":"com.example.Broken","tests":[
+              {"testMethod":"a","parseErrors":[{"line":7,"column":8,"message":"Could not parse: for (x in xs) {}"}]}
+            ]}
+            """.trimIndent()
+        )
+        val indicesJson = File(bundle, "indices.json")
+        indicesJson.writeText(
+            """
+            {"indices":[
+              {"testClass":"com.example.Broken","state":"Passed","hasErrors":true,
+               "children":[{"testMethod":"a","state":"Passed","hasErrors":true}]}
+            ]}
+            """.trimIndent()
+        )
+        indicesJson.setLastModified(1_700_000_000_000L)
+        project.service<KensaIndexLoader>().loadFromFile(indicesJson)
+
+        val r = project.service<KensaTestResultsService>()
+        assertEquals(listOf(7), r.problemsForSourceClass("com.example.Broken", null).map { it.line })
+
+        indicesJson.writeText(
+            """
+            {"indices":[
+              {"testClass":"com.example.Broken","state":"Passed",
+               "children":[{"testMethod":"a","state":"Passed"}]}
+            ]}
+            """.trimIndent()
+        )
+        indicesJson.setLastModified(1_700_000_001_000L)
+        project.service<KensaIndexLoader>().loadFromFile(indicesJson)
+
+        assertTrue(r.problemsForSourceClass("com.example.Broken", null).isEmpty())
+    }
 }
